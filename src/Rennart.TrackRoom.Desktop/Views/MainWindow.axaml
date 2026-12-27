@@ -1,0 +1,343 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Rennart.TrackRoom.Desktop.ViewModels"
+        xmlns:controls="using:Rennart.TrackRoom.Desktop.Controls"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="1500" d:DesignHeight="900"
+        x:Class="Rennart.TrackRoom.Desktop.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Title="{Binding CatalogTitle, StringFormat='Rennart TrackRoom — {0}'}"
+        Width="1500" Height="900" MinWidth="1100" MinHeight="680"
+        Background="{DynamicResource AppBackgroundBrush}" Foreground="{DynamicResource AppTextBrush}"
+        WindowStartupLocation="CenterScreen">
+    <Window.KeyBindings>
+        <KeyBinding Gesture="Ctrl+Z" Command="{Binding UndoCommand}" />
+        <KeyBinding Gesture="Ctrl+Y" Command="{Binding RedoCommand}" />
+    </Window.KeyBindings>
+    <Window.Styles>
+        <Style Selector="Button"><Setter Property="Padding" Value="10,5" /><Setter Property="Margin" Value="2" /><Setter Property="MinHeight" Value="30" /></Style>
+        <Style Selector="Button.toolbar"><Setter Property="Background" Value="{DynamicResource ControlAltBrush}" /><Setter Property="BorderBrush" Value="{DynamicResource AppBorderBrush}" /></Style>
+        <Style Selector="TextBox"><Setter Property="Background" Value="{DynamicResource ControlBrush}" /><Setter Property="BorderBrush" Value="{DynamicResource AppBorderBrush}" /></Style>
+        <Style Selector="ComboBox"><Setter Property="Background" Value="{DynamicResource ControlBrush}" /><Setter Property="MinHeight" Value="30" /></Style>
+        <Style Selector="TextBlock.section"><Setter Property="FontWeight" Value="SemiBold" /><Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" /><Setter Property="Margin" Value="8,7" /></Style>
+        <Style Selector="ListBox"><Setter Property="Background" Value="{DynamicResource PanelBrush}" /><Setter Property="BorderThickness" Value="0" /></Style>
+        <Style Selector="ListBoxItem"><Setter Property="Padding" Value="4,2" /><Setter Property="MinHeight" Value="27" /><Setter Property="HorizontalContentAlignment" Value="Stretch" /><Setter Property="DragDrop.AllowDrop" Value="True" /></Style>
+        <Style Selector="ListBoxItem.drop-target"><Setter Property="Background" Value="{DynamicResource TabSelectedBrush}" /><Setter Property="BorderBrush" Value="{DynamicResource AppTextBrush}" /><Setter Property="BorderThickness" Value="1" /></Style>
+        <Style Selector="DataGrid">
+            <Setter Property="Background" Value="{DynamicResource AppBackgroundBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource AppTextBrush}" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="GridLinesVisibility" Value="Horizontal" />
+            <Setter Property="HorizontalGridLinesBrush" Value="{DynamicResource AppBorderBrush}" />
+            <Setter Property="RowBackground" Value="{DynamicResource PanelBrush}" />
+            <Setter Property="ScrollViewer.AllowAutoHide" Value="False" />
+        </Style>
+        <Style Selector="DataGridColumnHeader">
+            <Setter Property="Background" Value="{DynamicResource ControlAltBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource AppTextBrush}" />
+            <Setter Property="FontSize" Value="{DynamicResource AppFontSize}" />
+            <Setter Property="Padding" Value="8,6" />
+            <Setter Property="MinHeight" Value="0" />
+            <Setter Property="ContentTemplate"><DataTemplate><TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" /></DataTemplate></Setter>
+        </Style>
+        <Style Selector="DataGridCell"><Setter Property="Padding" Value="6,2" /><Setter Property="FontSize" Value="{DynamicResource AppFontSize}" /></Style>
+        <Style Selector="Button.icon-toggle">
+            <Setter Property="Width" Value="34" /><Setter Property="Height" Value="34" /><Setter Property="MinHeight" Value="0" />
+            <Setter Property="Padding" Value="0" /><Setter Property="Margin" Value="1" />
+            <Setter Property="Background" Value="{DynamicResource ControlAltBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AppBorderBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" /><Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.inspector-icon"><Setter Property="Width" Value="30" /><Setter Property="Height" Value="30" /></Style>
+        <Style Selector="Button.filter-rating.active"><Setter Property="Foreground" Value="{DynamicResource RatingBrush}" /><Setter Property="Background" Value="{DynamicResource RatingActiveBrush}" /></Style>
+        <Style Selector="Button.flag-not.active"><Setter Property="Foreground" Value="{DynamicResource AppTextBrush}" /><Setter Property="Background" Value="{DynamicResource ActiveControlBrush}" /></Style>
+        <Style Selector="Button.flag-rejected.active"><Setter Property="Foreground" Value="{DynamicResource RejectedBrush}" /><Setter Property="Background" Value="{DynamicResource RejectedActiveBrush}" /></Style>
+        <Style Selector="Button.player-control">
+            <Setter Property="Width" Value="60" /><Setter Property="Height" Value="60" /><Setter Property="MinHeight" Value="0" />
+            <Setter Property="Padding" Value="0" /><Setter Property="Margin" Value="2" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" /><Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.player-control.active"><Setter Property="Foreground" Value="{DynamicResource AppTextBrush}" /><Setter Property="Background" Value="{DynamicResource ActiveControlBrush}" /></Style>
+        <Style Selector="PathIcon.rating-cell"><Setter Property="Foreground" Value="{DynamicResource RatingBrush}" /></Style>
+        <Style Selector="PathIcon.status-cell"><Setter Property="Foreground" Value="{DynamicResource RejectedBrush}" /></Style>
+        <Style Selector="PathIcon.navigation-icon"><Setter Property="Width" Value="16" /><Setter Property="Height" Value="16" /><Setter Property="Foreground" Value="{DynamicResource FolderIconBrush}" /></Style>
+        <Style Selector="PathIcon.navigation-icon.missing"><Setter Property="Foreground" Value="{DynamicResource MissingBrush}" /></Style>
+        <Style Selector="PathIcon.navigation-icon.rating"><Setter Property="Foreground" Value="{DynamicResource RatingBrush}" /></Style>
+        <Style Selector="PathIcon.navigation-icon.rejected"><Setter Property="Foreground" Value="{DynamicResource RejectedBrush}" /></Style>
+        <Style Selector="TextBlock.missing-file"><Setter Property="Foreground" Value="{DynamicResource MissingBrush}" /></Style>
+        <Style Selector="TabControl.navigation-tabs"><Setter Property="Background" Value="{DynamicResource PanelBrush}" /></Style>
+        <Style Selector="TabControl.navigation-tabs TabItem">
+            <Setter Property="Padding" Value="14,9" /><Setter Property="Margin" Value="0" /><Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" />
+            <Setter Property="FontFamily" Value="{DynamicResource HeadingFontFamily}" /><Setter Property="FontWeight" Value="{DynamicResource HeadingFontWeight}" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+                        <ContentPresenter Content="{TemplateBinding Header}" TextElement.Foreground="{TemplateBinding Foreground}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="TabControl.navigation-tabs TabItem:pointerover"><Setter Property="Background" Value="{DynamicResource TabHoverBrush}" /></Style>
+        <Style Selector="TabControl.navigation-tabs TabItem:selected"><Setter Property="Background" Value="{DynamicResource TabSelectedBrush}" /><Setter Property="Foreground" Value="{DynamicResource AppTextBrush}" /></Style>
+    </Window.Styles>
+
+    <DockPanel>
+        <Menu DockPanel.Dock="Top" Background="{DynamicResource PanelAltBrush}" Foreground="{DynamicResource AppTextBrush}">
+            <MenuItem Header="_File">
+                <MenuItem Header="New Catalog…" Click="NewCatalog_Click" /><MenuItem Header="Open Catalog…" Click="OpenCatalog_Click" />
+                <MenuItem Header="Rename Catalog…" Click="RenameCatalog_Click" /><Separator />
+                <MenuItem Header="Close Catalog" Click="CloseCatalog_Click" /><MenuItem Header="Exit" Click="Exit_Click" />
+            </MenuItem>
+            <MenuItem Header="_Edit">
+                <MenuItem Header="Undo" Command="{Binding UndoCommand}" InputGesture="Ctrl+Z" />
+                <MenuItem Header="Redo" Command="{Binding RedoCommand}" InputGesture="Ctrl+Y" /><Separator />
+                <MenuItem Header="Manage Keywords…" Click="ManageKeywords_Click" />
+            </MenuItem>
+            <MenuItem Header="_Tools">
+                <MenuItem Header="Render Waveform Previews">
+                    <MenuItem Header="Selected Tracks" Click="RenderSelected_Click" /><MenuItem Header="Current View" Click="RenderView_Click" />
+                    <MenuItem Header="Entire Catalog" Click="RenderAll_Click" />
+                </MenuItem>
+                <MenuItem Header="Normalize Waveforms" ToggleType="CheckBox" IsChecked="{Binding NormalizeWaveforms}" />
+                <MenuItem Header="Configure Table Columns…" Click="ConfigureColumns_Click" /><MenuItem Header="Interface Font…" Click="FontSettings_Click" />
+                <Separator /><MenuItem Header="Use Light Theme" Click="ToggleTheme_Click" />
+            </MenuItem>
+            <MenuItem Header="_Help"><MenuItem Header="About Rennart TrackRoom" Click="About_Click" /></MenuItem>
+        </Menu>
+
+        <Border DockPanel.Dock="Bottom" Background="{DynamicResource PanelAltBrush}" BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="0,1,0,0">
+            <Grid Margin="8,5" ColumnDefinitions="Auto,*,Auto,180,Auto">
+                <TextBlock Text="{Binding StatusText}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                <ProgressBar Grid.Column="1" IsVisible="{Binding IsBusy}" Minimum="0" Maximum="100" Value="{Binding OperationProgress}" IsIndeterminate="{Binding IsIndeterminate}" Height="5" Margin="12,0" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="2" Text="{Binding Tracks.Count, StringFormat={}{0} tracks}" Foreground="{DynamicResource MutedTextBrush}" VerticalAlignment="Center" />
+                <Button Grid.Column="4" Classes="toolbar" Content="Cancel Operation" Command="{Binding CancelOperationCommand}" />
+            </Grid>
+        </Border>
+
+        <Border x:Name="PlayerPanel" DockPanel.Dock="Bottom" Height="{Binding Settings.PlayerHeight}" Background="{DynamicResource AppBackgroundBrush}" BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="0,1,0,0">
+            <Grid Margin="12,8" RowDefinitions="Auto,*,Auto" ColumnDefinitions="192,140,*">
+                <TextBlock Grid.ColumnSpan="3" Text="{Binding PlayerTrackName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                <StackPanel Grid.Row="1" Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Classes="toolbar player-control" Command="{Binding PlayPauseCommand}" ToolTip.Tip="{Binding PlayerButtonText}"><PathIcon Classes="player-icon" Data="{Binding PlayerButtonIcon}" /></Button>
+                    <Button Classes="toolbar player-control" Command="{Binding StopCommand}" ToolTip.Tip="Stop"><PathIcon Classes="player-icon" Data="{DynamicResource SvgStop}" /></Button>
+                    <Button Classes="toolbar player-control" Classes.active="{Binding IsSequentialPlayback}" Command="{Binding SequentialPlaybackCommand}" ToolTip.Tip="Sequential playback of the current list; click again to finish in single-track mode"><PathIcon Classes="player-icon" Data="{DynamicResource SvgRepeat}" /></Button>
+                </StackPanel>
+                <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding PlayerTimeText}" FontFamily="{DynamicResource HeadingFontFamily}" FontWeight="Medium" FontSize="{DynamicResource PlayerTimeFontSize}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0" />
+                <controls:WaveformControl x:Name="PlayerWaveform" Grid.Row="1" Grid.RowSpan="2" Grid.Column="2" Margin="0,4"
+                    Data="{Binding PlayerWaveform}" Progress="{Binding PlayerProgress}" Normalize="{Binding NormalizeWaveforms}" ShowProgress="{Binding HasPlayerTrack}" Cursor="Hand" IsVisible="{Binding IsPlayerWaveformVisible}" />
+                <TextBlock Grid.Row="1" Grid.RowSpan="2" Grid.Column="2" Margin="12,4" IsVisible="{Binding IsMidiPlayerMessageVisible}"
+                           Text="MIDI — Windows MIDI Mapper; waveform and seek are not available" Foreground="{DynamicResource MutedTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" />
+                <Grid Grid.Row="2" Grid.Column="0" Width="192" ColumnDefinitions="24,*" VerticalAlignment="Center">
+                    <PathIcon Classes="volume-icon" Data="{DynamicResource SvgVolumeUp}" />
+                    <Slider Grid.Column="1" Minimum="0" Maximum="1" Value="{Binding Volume}" MinWidth="0" Margin="8,0,2,0" VerticalAlignment="Center" ToolTip.Tip="Volume" IsEnabled="{Binding IsPlayerVolumeAvailable}" />
+                </Grid>
+            </Grid>
+        </Border>
+
+        <Grid RowDefinitions="Auto,*">
+            <Border Grid.Row="0" Background="{DynamicResource PanelAltBrush}" BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="0,0,0,1" Padding="5">
+                <StackPanel>
+                    <WrapPanel>
+                        <Button Classes="toolbar" Click="AddRoot_Click" FontWeight="SemiBold"><StackPanel Orientation="Horizontal"><PathIcon Classes="inline-icon" Data="{DynamicResource SvgCreateNewFolder}" Margin="0,0,6,0" /><TextBlock Text="Add Folder to Catalog" /></StackPanel></Button>
+                        <Button Classes="toolbar" Click="RescanSelected_Click"><StackPanel Orientation="Horizontal"><PathIcon Classes="inline-icon" Data="{DynamicResource SvgFolderEye}" Margin="0,0,6,0" /><TextBlock Text="Rescan Selected" /></StackPanel></Button>
+                        <Button Classes="toolbar" Click="RescanAll_Click"><StackPanel Orientation="Horizontal"><PathIcon Classes="inline-icon" Data="{DynamicResource SvgFolderEyeFilled}" Margin="0,0,6,0" /><TextBlock Text="Rescan All Roots" /></StackPanel></Button>
+                        <Button Classes="toolbar" Click="NewCollection_Click"><StackPanel Orientation="Horizontal"><PathIcon Classes="inline-icon" Data="{DynamicResource SvgMusicNote}" Margin="0,0,6,0" /><TextBlock Text="New Collection" /></StackPanel></Button>
+                        <Button Classes="toolbar" Click="NewGroup_Click"><StackPanel Orientation="Horizontal"><PathIcon Classes="inline-icon" Data="{DynamicResource SvgLibraryMusic}" Margin="0,0,6,0" /><TextBlock Text="New Group" /></StackPanel></Button>
+                    </WrapPanel>
+                    <Grid Margin="4,5,4,2" ColumnDefinitions="*,64,180,76,130,42">
+                        <TextBox x:Name="SearchBox" Text="{Binding SearchText}" PlaceholderText="Search path, file name, or keywords…" />
+                        <ComboBox Grid.Column="1" ItemsSource="{Binding RatingComparisons}" SelectedItem="{Binding SelectedRatingComparison}" Margin="4,0" MinWidth="58" HorizontalContentAlignment="Center" ToolTip.Tip="Rating comparison" />
+                        <UniformGrid Grid.Column="2" Columns="5" Margin="2,0">
+                            <Button Classes="icon-toggle filter-rating" Classes.active="{Binding IsRating1FilterActive}" Command="{Binding RatingFilterCommand}" CommandParameter="1" ToolTip.Tip="Rating 1; click the selected rating again for Any"><PathIcon Classes="filter-icon" Data="{Binding Rating1FilterGlyph}" /></Button>
+                            <Button Classes="icon-toggle filter-rating" Classes.active="{Binding IsRating2FilterActive}" Command="{Binding RatingFilterCommand}" CommandParameter="2" ToolTip.Tip="Rating 2; click the selected rating again for Any"><PathIcon Classes="filter-icon" Data="{Binding Rating2FilterGlyph}" /></Button>
+                            <Button Classes="icon-toggle filter-rating" Classes.active="{Binding IsRating3FilterActive}" Command="{Binding RatingFilterCommand}" CommandParameter="3" ToolTip.Tip="Rating 3; click the selected rating again for Any"><PathIcon Classes="filter-icon" Data="{Binding Rating3FilterGlyph}" /></Button>
+                            <Button Classes="icon-toggle filter-rating" Classes.active="{Binding IsRating4FilterActive}" Command="{Binding RatingFilterCommand}" CommandParameter="4" ToolTip.Tip="Rating 4; click the selected rating again for Any"><PathIcon Classes="filter-icon" Data="{Binding Rating4FilterGlyph}" /></Button>
+                            <Button Classes="icon-toggle filter-rating" Classes.active="{Binding IsRating5FilterActive}" Command="{Binding RatingFilterCommand}" CommandParameter="5" ToolTip.Tip="Rating 5; click the selected rating again for Any"><PathIcon Classes="filter-icon" Data="{Binding Rating5FilterGlyph}" /></Button>
+                        </UniformGrid>
+                        <StackPanel Grid.Column="3" Orientation="Horizontal" Margin="4,0">
+                            <Button Classes="icon-toggle flag-not" Classes.active="{Binding IsNotRejectedFilterActive}" Command="{Binding FlagFilterCommand}" CommandParameter="available" ToolTip.Tip="Not Rejected; click again for All"><PathIcon Classes="filter-icon" Data="{DynamicResource SvgFlagOutline}" /></Button>
+                            <Button Classes="icon-toggle flag-rejected" Classes.active="{Binding IsRejectedOnlyFilterActive}" Command="{Binding FlagFilterCommand}" CommandParameter="rejected" ToolTip.Tip="Rejected Only; click again for All"><PathIcon Classes="filter-icon" Data="{DynamicResource SvgFlagFilled}" /></Button>
+                        </StackPanel>
+                        <ComboBox Grid.Column="4" ItemsSource="{Binding SortOptions}" SelectedItem="{Binding SelectedSort}" Margin="4,0" />
+                        <ToggleButton Grid.Column="5" Content="↑↓" IsChecked="{Binding IsAscending}" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <Grid x:Name="ContentGrid" Grid.Row="1">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="285" /><ColumnDefinition Width="5" /><ColumnDefinition Width="*" /><ColumnDefinition Width="5" /><ColumnDefinition Width="270" /></Grid.ColumnDefinitions>
+                <TabControl x:Name="NavigationTabs" Grid.Column="0" Classes="navigation-tabs">
+                    <TabItem>
+                        <TabItem.Header><StackPanel Orientation="Horizontal" Spacing="7"><PathIcon Classes="inline-icon" Data="{DynamicResource SvgFolderData}" /><TextBlock Text="Folders" /></StackPanel></TabItem.Header>
+                        <ListBox x:Name="FolderList" ItemsSource="{Binding FolderNodes}" SelectionMode="Multiple" ScrollViewer.VerticalScrollBarVisibility="Visible" ScrollViewer.AllowAutoHide="False"
+                                 SelectionChanged="FolderList_SelectionChanged" PointerPressed="FolderList_PointerPressed" DragDrop.DragOver="Navigation_DragOver" DragDrop.DragLeave="Navigation_DragLeave" DragDrop.Drop="Navigation_Drop" DragDrop.AllowDrop="True">
+                            <ListBox.ContextFlyout>
+                                <MenuFlyout Opened="FolderContextMenu_Opened">
+                                    <MenuItem Header="Open in Explorer" x:Name="OpenFolderInExplorerItem" Click="OpenFolderInExplorer_Click" />
+                                    <MenuItem Header="Rescan Selected Folders" Click="RescanSelected_Click" />
+                                    <MenuItem Header="New Folder…" Click="NewFolder_Click" />
+                                    <MenuItem Header="Rename Folder… (F2)" Click="RenameFolder_Click" />
+                                    <MenuItem Header="Find missing folder…" x:Name="LocateMissingFolderItem" Click="LocateRoot_Click" />
+                                    <Separator />
+                                    <MenuItem Header="Remove from Catalog…" Click="RemoveFolders_Click" />
+                                    <MenuItem Header="Move Safe Folders to Recycle Bin…" Click="DeleteFolders_Click" />
+                                </MenuFlyout>
+                            </ListBox.ContextFlyout>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate x:DataType="vm:NavigationItemViewModel">
+                                    <Grid ColumnDefinitions="22,24,*,Auto,38" Margin="{Binding Indent}">
+                                        <Button Content="{Binding Expander}" IsVisible="{Binding HasChildren}" Padding="0" MinHeight="22" Background="Transparent" BorderThickness="0" Click="NavExpander_Click" />
+                                        <PathIcon Grid.Column="1" Classes="navigation-icon" Classes.missing="{Binding IsMissing}" Data="{Binding Icon}" />
+                                        <TextBlock Grid.Column="2" Text="{Binding DisplayName}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Grid.Column="3" Text="Missing" IsVisible="{Binding IsMissing}" Foreground="{DynamicResource MissingBrush}" FontSize="10" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="4" Text="{Binding TrackCountText}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="6,0,2,0" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </TabItem>
+                    <TabItem>
+                        <TabItem.Header><StackPanel Orientation="Horizontal" Spacing="7"><PathIcon Classes="inline-icon" Data="{DynamicResource SvgLibraryMusic}" /><TextBlock Text="Collections" /></StackPanel></TabItem.Header>
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Top" Classes="section" Text="COLLECTIONS &amp; AUTO VIEWS" />
+                            <ListBox x:Name="CollectionList" ItemsSource="{Binding CollectionNodes}" SelectionMode="Multiple" ScrollViewer.VerticalScrollBarVisibility="Visible" ScrollViewer.AllowAutoHide="False" SelectionChanged="CollectionList_SelectionChanged" DragDrop.DragOver="Navigation_DragOver" DragDrop.DragLeave="Navigation_DragLeave" DragDrop.Drop="Navigation_Drop" DragDrop.AllowDrop="True">
+                                <ListBox.ContextFlyout><MenuFlyout>
+                                    <MenuItem Header="New Collection…" Click="NewCollection_Click" /><MenuItem Header="New Collection Group…" Click="NewGroup_Click" />
+                                    <MenuItem Header="Rename… (F2)" Click="RenameCollection_Click" /><Separator />
+                                    <MenuItem Header="Delete Collection / Group…" Click="DeleteCollections_Click" />
+                                </MenuFlyout></ListBox.ContextFlyout>
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:NavigationItemViewModel">
+                                        <Grid ColumnDefinitions="22,24,*,38" Margin="{Binding Indent}">
+                                            <Button Content="{Binding Expander}" IsVisible="{Binding HasChildren}" Padding="0" MinHeight="22" Background="Transparent" BorderThickness="0" Click="NavExpander_Click" />
+                                            <PathIcon Grid.Column="1" Classes="navigation-icon" Classes.rating="{Binding IsRatingFive}" Classes.rejected="{Binding IsAutoRejected}" Data="{Binding Icon}" />
+                                            <TextBlock Grid.Column="2" Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Grid.Column="3" Text="{Binding TrackCountText}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="6,0,2,0" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </DockPanel>
+                    </TabItem>
+                </TabControl>
+                <GridSplitter Grid.Column="1" Background="{DynamicResource AppBorderBrush}" />
+
+                <Grid x:Name="TrackGridHost" Grid.Column="2">
+                    <DataGrid x:Name="TrackGrid" ItemsSource="{Binding Tracks}" AutoGenerateColumns="False"
+                              SelectionMode="Extended" CanUserResizeColumns="True" CanUserReorderColumns="True" CanUserSortColumns="False"
+                              IsReadOnly="True" SelectionChanged="TrackGrid_SelectionChanged" LoadingRow="TrackGrid_LoadingRow" UnloadingRow="TrackGrid_UnloadingRow"
+                              HorizontalScrollBarVisibility="Visible" VerticalScrollBarVisibility="Visible" ScrollViewer.AllowAutoHide="False"
+                              DoubleTapped="TrackGrid_DoubleTapped" PointerMoved="TrackGrid_PointerMoved" PointerPressed="TrackGrid_PointerPressed"
+                              PointerReleased="TrackGrid_PointerReleased"
+                              DragDrop.AllowDrop="True" DragDrop.DragOver="TrackGrid_DragOver" DragDrop.Drop="TrackGrid_Drop" DragDrop.DragLeave="TrackGrid_DragLeave">
+                        <DataGrid.Resources>
+                            <ResourceDictionary>
+                                <x:Double x:Key="DataGridSortIconMinWidth">0</x:Double><x:Double x:Key="DataGridRowSelectedBackgroundOpacity">1</x:Double>
+                                <x:Double x:Key="DataGridRowSelectedHoveredBackgroundOpacity">1</x:Double><x:Double x:Key="DataGridRowSelectedUnfocusedBackgroundOpacity">1</x:Double>
+                                <ResourceDictionary.ThemeDictionaries>
+                                    <ResourceDictionary x:Key="Dark">
+                                        <SolidColorBrush x:Key="DataGridRowHoveredBackgroundColor" Color="#242424" /><SolidColorBrush x:Key="DataGridRowSelectedBackgroundBrush" Color="#3a3a3a" />
+                                        <SolidColorBrush x:Key="DataGridRowSelectedHoveredBackgroundBrush" Color="#3a3a3a" /><SolidColorBrush x:Key="DataGridRowSelectedUnfocusedBackgroundBrush" Color="#3a3a3a" />
+                                    </ResourceDictionary>
+                                    <ResourceDictionary x:Key="Light">
+                                        <SolidColorBrush x:Key="DataGridRowHoveredBackgroundColor" Color="#e9e9e9" /><SolidColorBrush x:Key="DataGridRowSelectedBackgroundBrush" Color="#d3d3d3" />
+                                        <SolidColorBrush x:Key="DataGridRowSelectedHoveredBackgroundBrush" Color="#d3d3d3" /><SolidColorBrush x:Key="DataGridRowSelectedUnfocusedBackgroundBrush" Color="#d3d3d3" />
+                                    </ResourceDictionary>
+                                </ResourceDictionary.ThemeDictionaries>
+                            </ResourceDictionary>
+                        </DataGrid.Resources>
+                        <DataGrid.ContextFlyout><MenuFlyout>
+                            <MenuItem Header="Play" Click="Play_Click" /><MenuItem Header="Go to folder" Click="GoToFolder_Click" />
+                            <MenuItem Header="Show in Explorer" Click="ShowInExplorer_Click" /><MenuItem Header="Toggle Rejected (X)" Click="Reject_Click" /><Separator />
+                            <MenuItem Header="Rename Base Name… (F2)" Click="RenameTrack_Click" /><MenuItem Header="Move To…" Click="MoveTrack_Click" />
+                            <MenuItem Header="Copy To…" Click="CopyTrack_Click" /><MenuItem Header="Add to Collection…" Click="AddToCollection_Click" />
+                            <MenuItem Header="Remove from Collection…" Click="RemoveFromCollection_Click" /><MenuItem Header="Locate File…" Click="LocateFile_Click" /><Separator />
+                            <MenuItem Header="Remove from Catalog…" Click="RemoveTracks_Click" /><MenuItem Header="Move to Recycle Bin…" Click="DeleteTracks_Click" />
+                        </MenuFlyout></DataGrid.ContextFlyout>
+                        <DataGrid.Styles>
+                            <Style Selector="DataGridRow" x:DataType="vm:TrackRowViewModel"><Setter Property="Height" Value="{Binding RowHeight}" /></Style>
+                            <Style Selector="DataGridRow.playing /template/ Rectangle#BackgroundRectangle"><Setter Property="Fill" Value="{DynamicResource PlayingRowBrush}" /><Setter Property="Opacity" Value="1" /></Style>
+                            <Style Selector="DataGridRow:selected /template/ Rectangle#BackgroundRectangle"><Setter Property="Fill" Value="{DynamicResource DataGridRowSelectedBackgroundBrush}" /><Setter Property="Opacity" Value="1" /></Style>
+                            <Style Selector="DataGridRow:selected:pointerover /template/ Rectangle#BackgroundRectangle"><Setter Property="Fill" Value="{DynamicResource DataGridRowSelectedHoveredBackgroundBrush}" /><Setter Property="Opacity" Value="1" /></Style>
+                        </DataGrid.Styles>
+                        <DataGrid.Columns>
+                            <DataGridTemplateColumn Header="File Name" Width="2.2*">
+                                <DataGridTemplateColumn.CellTemplate><DataTemplate x:DataType="vm:TrackRowViewModel">
+                                    <Grid ColumnDefinitions="Auto,*"><PathIcon Classes="filter-icon" Data="{DynamicResource SvgWarning}" Foreground="{DynamicResource MissingBrush}" IsVisible="{Binding IsMissing}" Margin="0,0,5,0" />
+                                        <TextBlock Grid.Column="1" Text="{Binding FileName}" Classes.missing-file="{Binding IsMissing}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" /></Grid>
+                                </DataTemplate></DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTemplateColumn Header="Waveform" Width="2.5*"><DataGridTemplateColumn.CellTemplate><DataTemplate x:DataType="vm:TrackRowViewModel">
+                                <controls:WaveformControl Margin="3" Data="{Binding Waveform}" IsMissing="{Binding IsMissing}" Normalize="{Binding NormalizeWaveforms}" IsVisible="{Binding HasWaveform}" />
+                            </DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+                            <DataGridTemplateColumn Header="Rating" Width="100"><DataGridTemplateColumn.CellTemplate><DataTemplate x:DataType="vm:TrackRowViewModel">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <PathIcon Classes="filter-icon rating-cell" Data="{Binding RatingStar1}" IsVisible="{Binding HasRating1}" /><PathIcon Classes="filter-icon rating-cell" Data="{Binding RatingStar2}" IsVisible="{Binding HasRating2}" />
+                                    <PathIcon Classes="filter-icon rating-cell" Data="{Binding RatingStar3}" IsVisible="{Binding HasRating3}" /><PathIcon Classes="filter-icon rating-cell" Data="{Binding RatingStar4}" IsVisible="{Binding HasRating4}" />
+                                    <PathIcon Classes="filter-icon rating-cell" Data="{Binding RatingStar5}" IsVisible="{Binding HasRating5}" />
+                                </StackPanel>
+                            </DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+                            <DataGridTemplateColumn Header="Status" Width="58"><DataGridTemplateColumn.CellTemplate><DataTemplate x:DataType="vm:TrackRowViewModel">
+                                <PathIcon Classes="filter-icon status-cell" Data="{DynamicResource SvgFlagFilled}" IsVisible="{Binding Rejected}" HorizontalAlignment="Center" />
+                            </DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+                            <DataGridTextColumn Header="Keywords" Binding="{Binding KeywordsText}" Width="1.2*" />
+                            <DataGridTextColumn Header="Collections" Binding="{Binding CollectionsText}" Width="1.1*" />
+                            <DataGridTextColumn Header="Date Modified" Binding="{Binding ModifiedText}" Width="140" />
+                            <DataGridTextColumn Header="Duration" Binding="{Binding DurationText}" Width="70" />
+                            <DataGridTextColumn Header="Bitrate" Binding="{Binding BitrateText}" Width="88" />
+                            <DataGridTextColumn Header="Size" Binding="{Binding SizeText}" Width="76" />
+                            <DataGridTextColumn Header="Relative Path" Binding="{Binding DisplayPath}" Width="1.6*" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <Border x:Name="ManualDropIndicator" Height="2" Background="{DynamicResource AppTextBrush}" IsVisible="False" IsHitTestVisible="False"
+                            HorizontalAlignment="Stretch" VerticalAlignment="Top" Margin="0" />
+                </Grid>
+                <GridSplitter Grid.Column="3" Background="{DynamicResource AppBorderBrush}" />
+
+                <Border Grid.Column="4" Background="{DynamicResource PanelBrush}" Padding="10">
+                    <ScrollViewer><StackPanel Spacing="8">
+                        <TextBlock Classes="section" Text="TRACK INSPECTOR" Margin="0,0,0,4" FontFamily="{DynamicResource HeadingFontFamily}" FontWeight="{DynamicResource HeadingFontWeight}" />
+                        <TextBlock Text="Rating &amp; Rejected" Foreground="{DynamicResource MutedTextBrush}" />
+                        <UniformGrid Columns="7">
+                            <Button Classes="icon-toggle inspector-icon filter-rating" Classes.active="{Binding IsInspectorRating1Active}" Command="{Binding SetInspectorRatingCommand}" CommandParameter="1" ToolTip.Tip="Set rating 1; click the selected rating again to clear"><PathIcon Classes="filter-icon" Data="{Binding InspectorRating1Glyph}" /></Button>
+                            <Button Classes="icon-toggle inspector-icon filter-rating" Classes.active="{Binding IsInspectorRating2Active}" Command="{Binding SetInspectorRatingCommand}" CommandParameter="2" ToolTip.Tip="Set rating 2; click the selected rating again to clear"><PathIcon Classes="filter-icon" Data="{Binding InspectorRating2Glyph}" /></Button>
+                            <Button Classes="icon-toggle inspector-icon filter-rating" Classes.active="{Binding IsInspectorRating3Active}" Command="{Binding SetInspectorRatingCommand}" CommandParameter="3" ToolTip.Tip="Set rating 3; click the selected rating again to clear"><PathIcon Classes="filter-icon" Data="{Binding InspectorRating3Glyph}" /></Button>
+                            <Button Classes="icon-toggle inspector-icon filter-rating" Classes.active="{Binding IsInspectorRating4Active}" Command="{Binding SetInspectorRatingCommand}" CommandParameter="4" ToolTip.Tip="Set rating 4; click the selected rating again to clear"><PathIcon Classes="filter-icon" Data="{Binding InspectorRating4Glyph}" /></Button>
+                            <Button Classes="icon-toggle inspector-icon filter-rating" Classes.active="{Binding IsInspectorRating5Active}" Command="{Binding SetInspectorRatingCommand}" CommandParameter="5" ToolTip.Tip="Set rating 5; click the selected rating again to clear"><PathIcon Classes="filter-icon" Data="{Binding InspectorRating5Glyph}" /></Button>
+                            <Button Classes="icon-toggle inspector-icon flag-not" Classes.active="{Binding IsInspectorNotRejectedActive}" Command="{Binding SetRejectedCommand}" CommandParameter="False" ToolTip.Tip="Not Rejected"><PathIcon Classes="filter-icon" Data="{DynamicResource SvgFlagOutline}" /></Button>
+                            <Button Classes="icon-toggle inspector-icon flag-rejected" Classes.active="{Binding IsInspectorRejectedActive}" Command="{Binding SetRejectedCommand}" CommandParameter="True" ToolTip.Tip="Rejected"><PathIcon Classes="filter-icon" Data="{DynamicResource SvgFlagFilled}" /></Button>
+                        </UniformGrid>
+                        <Separator Margin="0,5" /><TextBlock Text="Keywords (comma-separated; phrases allowed)" TextWrapping="Wrap" Foreground="{DynamicResource MutedTextBrush}" />
+                        <TextBox Text="{Binding KeywordsText}" AcceptsReturn="True" MinHeight="64" TextWrapping="Wrap" />
+                        <Button Classes="toolbar" Content="Apply Keywords to Selection" Command="{Binding ApplyKeywordsCommand}" HorizontalAlignment="Stretch" />
+                        <Separator Margin="0,5" />
+                        <TextBlock Text="MP3 Text (read-only)" Foreground="{DynamicResource MutedTextBrush}" />
+                        <TextBlock Text="{Binding Mp3InspectorStatus}" Foreground="{DynamicResource MutedTextBrush}" FontSize="11" TextWrapping="Wrap" />
+                        <TextBlock Text="Title" Foreground="{DynamicResource MutedTextBrush}" FontSize="11" />
+                        <TextBox Text="{Binding Mp3Title, Mode=OneWay}" IsReadOnly="True" />
+                        <TextBlock Text="Artist" Foreground="{DynamicResource MutedTextBrush}" FontSize="11" />
+                        <TextBox Text="{Binding Mp3Artist, Mode=OneWay}" IsReadOnly="True" />
+                        <TextBlock Text="Album" Foreground="{DynamicResource MutedTextBrush}" FontSize="11" />
+                        <TextBox Text="{Binding Mp3Album, Mode=OneWay}" IsReadOnly="True" />
+                        <TextBlock Text="Genre" Foreground="{DynamicResource MutedTextBrush}" FontSize="11" />
+                        <TextBox Text="{Binding Mp3Genre, Mode=OneWay}" IsReadOnly="True" />
+                        <TextBlock Text="Comments" Foreground="{DynamicResource MutedTextBrush}" FontSize="11" />
+                        <TextBox Text="{Binding Mp3Comments, Mode=OneWay}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="160" MaxHeight="240" VerticalContentAlignment="Top" ScrollViewer.VerticalScrollBarVisibility="Auto" />
+                        <Separator Margin="0,5" /><TextBlock Text="Manual order (one collection, no filters)" TextWrapping="Wrap" Foreground="{DynamicResource MutedTextBrush}" />
+                        <StackPanel Orientation="Horizontal"><Button Classes="toolbar" Content="Move Up" Command="{Binding MoveManualUpCommand}" /><Button Classes="toolbar" Content="Move Down" Command="{Binding MoveManualDownCommand}" /></StackPanel>
+                        <Separator Margin="0,5" />
+                        <Button Classes="toolbar" Click="RenameTrack_Click" HorizontalAlignment="Stretch"><StackPanel Orientation="Horizontal" HorizontalAlignment="Center"><PathIcon Classes="inline-icon" Data="{DynamicResource SvgRename}" Margin="0,0,6,0" /><TextBlock Text="Rename Base Name…" /></StackPanel></Button>
+                        <Button Classes="toolbar" Click="MoveTrack_Click" HorizontalAlignment="Stretch"><StackPanel Orientation="Horizontal" HorizontalAlignment="Center"><PathIcon Classes="inline-icon" Data="{DynamicResource SvgMoveGroup}" Margin="0,0,6,0" /><TextBlock Text="Move / Copy To…" /></StackPanel></Button>
+                        <Button Classes="toolbar" Click="LocateFile_Click" HorizontalAlignment="Stretch"><StackPanel Orientation="Horizontal" HorizontalAlignment="Center"><PathIcon Classes="inline-icon" Data="{DynamicResource SvgManageSearch}" Margin="0,0,6,0" /><TextBlock Text="Locate Missing File…" /></StackPanel></Button>
+                        <Button Classes="toolbar" Click="DeleteContext_Click" HorizontalAlignment="Stretch"><StackPanel Orientation="Horizontal" HorizontalAlignment="Center"><PathIcon Classes="inline-icon" Data="{DynamicResource SvgDelete}" Margin="0,0,6,0" /><TextBlock Text="Delete Selection… (Del)" /></StackPanel></Button>
+                        <TextBlock Margin="0,12,0,0" Foreground="{DynamicResource MutedTextBrush}" FontSize="11" TextWrapping="Wrap"
+                            Text="Double-click a track to play. Selection never changes the player. Space pauses/resumes. X toggles Rejected. Ctrl+drag copies; ordinary drag moves. In an unfiltered collection's Manual Order view, drag rows to reorder them. All destructive actions ask for confirmation." />
+                    </StackPanel></ScrollViewer>
+                </Border>
+            </Grid>
+        </Grid>
+    </DockPanel>
+</Window>

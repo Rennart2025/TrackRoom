@@ -1,0 +1,5 @@
+Material Symbols icons
+Copyright Google LLC
+
+The icons in this directory are licensed under the Apache License, Version 2.0.
+The SVG files are redistributed without geometry changes. TrackRoom ignores their fill attribute and applies interface colors at runtime.
