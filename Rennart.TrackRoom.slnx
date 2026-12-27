@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Rennart.TrackRoom.Core/Rennart.TrackRoom.Core.csproj" />
+    <Project Path="src/Rennart.TrackRoom.Desktop/Rennart.TrackRoom.Desktop.csproj" />
+    <Project Path="src/Rennart.TrackRoom.Infrastructure/Rennart.TrackRoom.Infrastructure.csproj" />
+    <Project Path="src/Rennart.TrackRoom.Launcher/Rennart.TrackRoom.Launcher.csproj" />
+    <Project Path="src/Rennart.TrackRoom.Platform.Windows/Rennart.TrackRoom.Platform.Windows.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Rennart.TrackRoom.Tests/Rennart.TrackRoom.Tests.csproj" />
+  </Folder>
+</Solution>
